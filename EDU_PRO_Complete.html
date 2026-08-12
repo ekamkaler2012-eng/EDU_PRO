@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GK Quiz</title>
+<style>
+* { box-sizing:border-box; }
+body {
+  margin:0; font-family:Inter,Arial,sans-serif;
+  background:#eef4ff; color:#172033; min-height:100vh;
+  display:flex; justify-content:center; align-items:center; padding:20px;
+}
+.app {
+  width:min(760px,100%); min-height:620px; background:white;
+  border-radius:28px; box-shadow:0 20px 60px rgba(20,45,90,.16);
+  overflow:hidden; position:relative;
+}
+.hidden { display:none !important; }
+.screen { min-height:620px; }
+
+.splash-screen {
+  background:linear-gradient(150deg,#0b5ed7 0%,#123d9b 100%);
+  color:white; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; text-align:center; padding:40px; position:relative;
+}
+.brand-mark,.mini-logo {
+  width:100px;height:100px;border-radius:24px;background:#ffd429;color:#123d9b;
+  display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;
+  box-shadow:0 12px 30px rgba(0,0,0,.2);
+}
+.splash-screen h1 { font-size:48px; margin:22px 0 6px; letter-spacing:2px; }
+.splash-screen p { opacity:.9; font-size:17px; }
+.continue-btn {
+  position:absolute; bottom:38px; background:#ffd429;color:#102d73;
+  padding:16px 32px;border-radius:14px;font-weight:800;font-size:16px;
+  border:0;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.18);
+}
+button { border:0; cursor:pointer; transition:.15s; }
+button:hover { transform:translateY(-2px); }
+.login-screen { background:#f6f9ff; padding:34px; display:flex; align-items:center; justify-content:center; }
+.login-card { width:min(430px,100%); }
+.mini-logo { width:64px;height:64px;border-radius:18px;font-size:23px;margin-bottom:20px; }
+.login-card h1 { margin:0 0 8px; font-size:30px; }
+.subtitle { color:#667085; margin:0 0 25px; line-height:1.5; }
+label { display:block;font-size:14px;font-weight:700;margin:15px 0 7px; }
+input {
+  width:100%;padding:14px 15px;border:1px solid #d0d5dd;border-radius:12px;
+  font-size:16px;outline:none;background:white;
+}
+input:focus { border-color:#246bdb; box-shadow:0 0 0 3px rgba(36,107,219,.12); }
+.primary { background:#246bdb;color:white;padding:14px 20px;border-radius:12px;font-weight:800;font-size:16px; }
+.full<body>
+<div class="app">
+
+  <!-- Splash screen -->
+  <section id="splash" class="screen splash-screen">
+    <div class="brand-mark">EP</div>
+    <h1>EDU PRO</h1>
+    <p>Learn. Challenge. Grow.</p>
+    <button class="continue-btn" onclick="showLogin()">Tap to Continue</button>
+  </section>
+
+  <!-- Login screen -->
+  <section id="login" class="screen hidden login-screen">
+    <div class="login-card">
+      <div class="mini-logo">EP</div>
+      <h1>Welcome to EDU PRO</h1>
+      <p class="subtitle">Sign in to continue to your learning dashboard.</p>
+      <form onsubmit="login(event)">
+        <label for="email">Gmail ID</label>
+        <input id="email" type="email" placeholder="yourname@gmail.com" required autocomplete="email">
+        <label for="password">Password</label>
+        <input id="password" type="password" placeholder="Enter your password" required autocomplete="current-password">
+        <div id="loginError" class="error hidden">Please enter a valid Gmail address and password.</div>
+        <button class="primary full" type="submit">Login</button>
+      </form>
+      <p class="demo-note">Demo interface: your login details are not sent or stored anywhere.</p>
+      <button class="back-btn" onclick="showSplash()">← Back</button>
+    </div>
+  </section>
+
+  <!-- Dashboard -->
+  <section id="dashboard" class="hidden">
+    <div class="dashboard-header">
+      <div>
+        <div class="eyebrow">WELCOME TO</div>
+        <h1>EDU PRO</h1>
+        <p>Choose a GK category to begin.</p>
+      </div>
+      <button class="settings-btn" onclick="openSettings()" aria-label="Settings">⚙</button>
+    </div>
+
+    <div class="hero-card">
+      <div>
+        <span class="hero-label">GENERAL KNOWLEDGE</span>
+        <h2>Test your knowledge</h2>
+        <p>Daily limit: <b id="limitLabel">15 questions</b> • No question repeats</p>
+      </div>
+      <div class="hero-icon">🧠</div>
+    </div>
+
+    <div class="daily-card">
+      <div><b>Today's Questions</b><span id="dailyProgress">0 / 15 used</span></div>
+      <div class="daily-progress"><div id="dailyBar"></div></div>
+    </div>
+
+    <button class="level-button" onclick="openLevels()">
+      <span class="level-icon">🏆</span><span><b id="currentLevel">Level 0</b><small id="levelProgress">0 / 150 questions</small></span><strong>›</strong>
+    </button>
+    <h3 class="section-title">GK Categories</h3>
+    <div class="categories">
+      <button class="category" onclick="startQuiz('India')"><span>🇮🇳</span><b>India</b><small>5 questions</small></button>
+      <button class="category" onclick="startQuiz('World')"><span>🌍</span><b>World</b><small>5 questions</small></button>
+      <button class="category" onclick="startQuiz('Science')"><span>🔬</span><b>Science</b><small>5 questions</small></button>
+      <button class="category" onclick="startQuiz('History')"><span>📜</span><b>History</b><small>5 questions</small></button>
+      <button class="category" onclick="startQuiz('Sports')"><span>🏅</span><b>Sports</b><small>5 questions</small></button>
+    </div>
+  </section>
+
+  <!-- Settings -->
+  <section id="settings" class="hidden settings-page">
+    <div class="page-title">
+      <button class="back-icon" onclick="goDashboard()">←</button>
+      <div><div class="eyebrow">EDU PRO</div><h1>Settings</h1></div>
+    </div>
+    <div class="settings-list">
+      <button onclick="openProfile()"><span class="setting-icon">👤</span><span><b>Profile</b><small>View your account</small></span><strong>›</strong></button>
+      <button onclick="openDailyScore()"><span class="setting-icon">📊</span><span><b>Daily Score</b><small>See today's progress</small></span><strong>›</strong></button>
+      <button onclick="openUpgrade()"><span class="setting-icon">⭐</span><span><b>Upgrade Plan</b><small>Unlock more learning</small></span><strong>›</strong></button>
+      <button onclick="openLanguage()"><span class="setting-icon">🌐</span><span><b>Change Language</b><small id="languageSummary">English</small></span><strong>›</strong></button>
+      <button onclick="showLogin()"><span class="setting-icon">↪</span><span><b>Log Out</b><small>Return to login</small></span><strong>›</strong></button>
+    </div>
+  </section>
+
+  <!-- Profile -->
+  <section id="profile" class="hidden subpage">
+    <button class="back-icon" onclick="openSettings()">←</button>
+    <div class="profile-big">EP</div>
+    <h1>Profile</h1>
+    <p class="small">Your EDU PRO learning account</p>
+    <div class="info-card"><span>Account</span><b id="profileEmail">Not signed in</b></div>
+    <div class="info-card"><span>Plan</span><b>Free Plan</b></div>
+  </section>
+
+  <!-- Daily Score -->
+  <section id="dailyScore" class="hidden subpage">
+    <button class="back-icon" onclick="openSettings()">←</button>
+    <h1>Daily Score</h1>
+    <p class="small">Your progress for today</p>
+    <div class="big-stat" id="dailyScoreStat">0 / 15</div>
+    <div class="info-card"><span>Questions answered</span><b id="dailyAnswered">0</b></div>
+    <div class="info-card"><span>Questions remaining</span><b id="dailyRemaining">15</b></div>
+    <div class="info-card"><span>Correct answers</span><b id="dailyCorrect">0</b></div>
+  </section>
+
+  <!-- Upgrade -->
+  <section id="upgrade" class="hidden subpage">
+    <button class="back-icon" onclick="openSettings()">←</button>
+    <h1>Upgrade Plan</h1>
+    <p class="small">Choose the plan that fits your learning goals.</p>
+    <div class="plans">
+      <div class="plan">
+        <div class="plan-name">Monthly</div>
+        <div class="price">$7.99 <small>/ month</small></div>
+        <p>More learning flexibility</p>
+        <button class="primary full" onclick="alert('Upgrade checkout can be connected here.')">Choose Monthly</button>
+      </div>
+      <div class="plan featured">
+        <div class="recommended">BEST VALUE</div>
+        <div class="plan-name">Yearly</div>
+        <div class="price">$69.99 <small>/ year</small></div>
+        <p>Save with an annual plan</p>
+        <button class="primary full" onclick="alert('Upgrade checkout can be connected here.')">Choose Yearly</button>
+      </div>
+    </div>
+    <div class="feature-note">✓ Daily question limit: 15 questions<br>✓ No question repeats</div>
+  </section>
+
+  <!-- Language -->
+  <section id="language" class="hidden subpage">
+    <button class="back-icon" onclick="openSettings()">←</button>
+    <h1>Change Language</h1>
+    <p class="small">Choose your app language.</p>
+    <div class="language-grid">
+      <button onclick="setLanguage('English')">🇬🇧 English</button>
+      <button onclick="setLanguage('Punjabi')">🇮🇳 Punjabi (ਪੰਜਾਬੀ)</button>
+      <button onclick="setLanguage('Hindi')">🇮🇳 Hindi (हिन्दी)</button>
+      <button onclick="setLanguage('French')">🇫🇷 French (Français)</button>
+      <button onclick="setLanguage('Japanese')">🇯🇵 Japanese (日本語)</button>
+      <button onclick="setLanguage('Chinese')">🇨🇳 Chinese (中文)</button>
+      <button onclick="setLanguage('Telugu')">🇮🇳 Telugu (తెలుగు)</button>
+      <button onclick="setLanguage('Bengali')">🇮🇳 Bengali (বাংলা)</button>
+    </div>
+  </section>
+
+  <!-- Level Details -->
+  <section id="levels" class="hidden subpage">
+    <button class="back-icon" onclick="goDashboard()">←</button>
+    <h1>🏆 Level Details</h1>
+    <p class="small">Complete questions to unlock new levels.</p>
+    <div id="levelList"></div>
+  </section>
+
+  <!-- Quiz -->
+  <section id="quiz" class="hidden">
+    <div class="topbar">
+      <span id="categoryName" class="pill"></span>
+      <span id="scoreText" class="pill">Score: 0</span>
+    </div>
+    <div class="progress"><div id="progressBar"></div></div>
+    <div class="small" id="questionNumber"></div>
+    <h2 class="question" id="question"></h2>
+    <div class="answers" id="answers"></div>
+    <div class="actions">
+      <button class="secondary" onclick="goDashboard()">← Categories</button>
+      <button id="nextBtn" class="primary hidden" onclick="nextQuestion()">Next →</button>
+    </div>
+  </section>
+
+  <!-- Result -->
+  <section id="result" class="hidden result">
+    <div class="result-icon">🏆</div>
+    <h1>Quiz Complete!</h1>
+    <div id="resultCategory" class="small"></div>
+    <div class="score" id="finalScore"></div>
+    <p id="resultMessage"></p>
+    <div class="result-actions">
+      <button class="primary" onclick="startQuiz(category)">Try Again</button>
+      <button class="secondary" onclick="goDashboard()">All Categories</button>
+    </div>
+  </section>
+</div>
+
+<script>
+const questions = {
+  India: [
+    {q:"What is the capital of India?", a:["Mumbai","New Delhi","Kolkata","Chennai"], c:1},
+    {q:"Which is the national animal of India?", a:["Lion","Elephant","Bengal Tiger","Peacock"], c:2},
+    {q:"Which Indian city is known as the Pink City?", a:["Jaipur","Pune","Surat","Lucknow"], c:0},
+    {q:"What is the currency of India?", a:["Rupee","Yen","Dollar","Euro"], c:0},
+    {q:"Which is the largest Indian state by area?", a:["Maharashtra","Rajasthan","Gujarat","Madhya Pradesh"], c:1}
+  ],
+  World: [
+    {q:"Which is the largest ocean on Earth?", a:["Atlantic Ocean","Indian Ocean","Pacific Ocean","Arctic Ocean"], c:2},
+    {q:"What is the capital of Japan?", a:["Seoul","Tokyo","Beijing","Bangkok"], c:1},
+    {q:"Which continent is the Sahara Desert located in?", a:["Asia","Africa","Australia","Europe"], c:1},
+    {q:"Which country is famous for the Eiffel Tower?", a:["Italy","France","Spain","Germany"], c:1},
+    {q:"How many continents are there?", a:["5","6","7","8"], c:2}
+  ],
+  Science: [
+    {q:"What planet is known as the Red Planet?", a:["Venus","Mars","Jupiter","Mercury"], c:1},
+    {q:"What gas do humans need to breathe?", a:["Carbon dioxide","Oxygen","Helium","Hydrogen"], c:1},
+    {q:"How many legs does an insect have?", a:["4","6","8","10"], c:1},
+    {q:"What is H₂O commonly called?", a:["Salt","Water","Oxygen","Hydrogen"], c:1},
+    {q:"Which force pulls objects toward Earth?", a:["Magnetism","Friction","Gravity","Electricity"], c:2}
+  ],
+  History: [
+    {q:"Who was the first President of the United States?", a:["Abraham Lincoln","George Washington","Thomas Jefferson","John Adams"], c:1},
+    {q:"The pyramids of Giza are in which country?", a:["Egypt","Greece","Mexico","India"], c:0},
+    {q:"Who was known as the Mahatma in India's independence movement?", a:["Sardar Patel","Mahatma Gandhi","Subhas Chandra Bose","Bhagat Singh"], c:1},
+    {q:"The ancient Olympic Games began in which country?", a:["Italy","Egypt","Greece","China"], c:2},
+    {q:"The Taj Mahal was built during the rule of which Mughal emperor?", a:["Akbar","Babur","Shah Jahan","Aurangzeb"], c:2}
+  ],
+  Sports: [
+    {q:"How many players are on the field for one soccer team?", a:["9","10","11","12"], c:2},
+    {q:"Which sport uses a bat, ball, and wickets?", a:["Cricket","Tennis","Hockey","Basketball"], c:0},
+    {q:"How many rings are on the Olympic symbol?", a:["4","5","6","7"], c:1},
+    {q:"In which sport would you perform a slam dunk?", a:["Volleyball","Basketball","Golf","Cricket"], c:1},
+    {q:"Wimbledon is associated with which sport?", a:["Tennis","Boxing","Swimming","Rugby"], c:0}
+  ]
+};
+
+let category = "", current = 0, score = 0, answered = false;
+const FREE_DAILY_LIMIT = 15;
+const MONTHLY_DAILY_LIMIT = 500;
+function getDailyLimit() {
+  const p = localStorage.getItem("eduProPlan") || "free";
+  return p === "monthly" ? MONTHLY_DAILY_LIMIT : p === "yearly" ? Infinity : FREE_DAILY_LIMIT;
+}
+let dailyUsed = Number(localStorage.getItem("eduProDailyUsed") || 0);
+let dailyCorrect = Number(localStorage.getItem("eduProDailyCorrect") || 0);
+let totalQuestions = Number(localStorage.getItem("eduProTotalQuestions") || 0);
+let usedQuestionKeys = JSON.parse(localStorage.getItem("eduProUsedQuestions") || "[]");
+
+function todayKey() {
+  return new Date().toISOString().slice(0,10);
+}
+const savedDate = localStorage.getItem("eduProDate");
+if (savedDate !== todayKey()) {
+  dailyUsed = 0; dailyCorrect = 0;
+  localStorage.setItem("eduProDate", todayKey());
+  localStorage.setItem("eduProDailyUsed", "0");
+  localStorage.setItem("eduProDailyCorrect", "0");
+}
+function qKey(cat, q) { return cat + "::" + q; }
+function saveStats() {
+  localStorage.setItem("eduProDailyUsed", String(dailyUsed));
+  localStorage.setItem("eduProDailyCorrect", String(dailyCorrect));
+  localStorage.setItem("eduProTotalQuestions", String(totalQuestions));
+  localStorage.setItem("eduProUsedQuestions", JSON.stringify(usedQuestionKeys));
+}
+function updateDailyUI() {
+  const pct = Math.min(100, dailyUsed / getDailyLimit() * 100);
+  const text = document.getElementById("dailyProgress");
+  const bar = document.getElementById("dailyBar");
+  if (text) text.textContent = `${dailyUsed} / ${DAILY_LIMIT} used`;
+  if (bar) bar.style.width = pct + "%";
+}
+function availableQuestions(cat) {
+  return questions[cat].filter(x => !usedQuestionKeys.includes(qKey(cat,x.q)));
+}
+
+function show(id) {
+  ["splash","login","dashboard","settings","profile","dailyScore","upgrade","language","levels","quiz","result"].forEach(x => document.getElementById(x).classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+}
+function showSplash() { show("splash"); }
+function showLogin() {
+  document.getElementById("loginError").classList.add("hidden");
+  show("login");
+}
+function login(event) {
+  event.preventDefault();
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const validGmail = /^[^\s@]+@gmail\.com$/i.test(email);
+  if (!validGmail || password.length < 1) {
+    document.getElementById("loginError").classList.remove("hidden");
+    return;
+  }
+  show("dashboard");
+}
+function goDashboard() { updateDailyUI(); updateLevelUI(); const l=document.getElementById("limitLabel"); if(l){const x=getDailyLimit();l.textContent=x===Infinity?"Unlimited questions":"Daily limit: "+x+" questions";} show("dashboard"); }
+function openSettings() { show("settings"); }
+function openProfile() {
+  document.getElementById("profileEmail").textContent = document.getElementById("email").value || "Not signed in";
+  show("profile");
+}
+function openDailyScore() {
+  updateDailyUI();
+  document.getElementById("dailyScoreStat").textContent = `${dailyUsed} / 15`;
+  document.getElementById("dailyAnswered").textContent = dailyUsed;
+  document.getElementById("dailyRemaining").textContent = Math.max(0,15-dailyUsed);
+  document.getElementById("dailyCorrect").textContent = dailyCorrect;
+  show("dailyScore");
+}
+function openUpgrade() { show("upgrade"); }
+function openLanguage() { show("language"); }
+function setLanguage(name) {
+  localStorage.setItem("eduProLanguage", name);
+  const el = document.getElementById("languageSummary");
+  if (el) el.textContent = name;
+  show("settings");
+}
+const LEVEL_TARGETS = [150,300,500,750,1000,1250,1400,1650,1800,2000];
+function getLevel() {
+  let level = 0;
+  LEVEL_TARGETS.forEach((n,i) => { if (totalQuestions >= n) level = i + 1; });
+  return level;
+}
+function openLevels() {
+  const box = document.getElementById("levelList");
+  if (!box) { show("levels"); return; }
+  box.innerHTML = "";
+  const level = getLevel();
+  LEVEL_TARGETS.forEach((target,i) => {
+    const n=i+1, done=totalQuestions>=target, unlocked=n<=level+1;
+    const row=document.createElement("div");
+    row.className="level-row";
+    row.innerHTML=`<div class="level-number">${n}</div><div><b>Level ${n}</b><small>${target.toLocaleString()} questions</small></div><div>${done?"✅":unlocked?"🔓":"🔒"}</div>`;
+    box.appendChild(row);
+  });
+  show("levels");
+}
+
+
+function updateLevelUI() {
+  const el=document.getElementById("currentLevel"), pr=document.getElementById("levelProgress");
+  if (!el || !pr) return;
+  const level=getLevel();
+  const next=LEVEL_TARGETS[Math.min(level, LEVEL_TARGETS.length-1)];
+  el.textContent=level ? `Level ${level}` : "Level 0";
+  pr.textContent=totalQuestions>=2000 ? "2,000+ questions completed" : `${totalQuestions} / ${next.toLocaleString()} questions`;
+}
+function startQuiz(cat) {
+  if (dailyUsed >= getDailyLimit()) {
+    alert("You have reached today's 15-question limit. Come back tomorrow!");
+    return;
+  }
+  const available = availableQuestions(cat);
+  if (!available.length) {
+    alert(`You have completed all available ${cat} questions. No question will repeat.`);
+    return;
+  }
+  // A quiz session uses only questions that have not been asked before.
+  const count = Math.min(available.length, getDailyLimit() - dailyUsed, 5);
+  const shuffled = [...available].sort(() => Math.random() - 0.5).slice(0, count);
+  category = cat; current = 0; score = 0;
+  window.sessionQuestions = shuffled;
+  document.getElementById("categoryName").textContent = cat;
+  document.getElementById("scoreText").textContent = "Score: 0";
+  show("quiz"); renderQuestion();
+}
+function renderQuestion() {
+  answered = false;
+  const list = window.sessionQuestions || questions[category], item = list[current];
+  document.getElementById("questionNumber").textContent = `Question ${current+1} of ${list.length}`;
+  document.getElementById("question").textContent = item.q;
+  document.getElementById("progressBar").style.width = `${((current+1)/list.length)*100}%`;
+  const box = document.getElementById("answers");
+  box.innerHTML = "";
+  item.a.forEach((text, i) => {
+    const btn = document.createElement("button");
+    btn.className = "answer";
+    btn.textContent = `${String.fromCharCode(65+i)}. ${text}`;
+    btn.onclick = () => chooseAnswer(i, btn);
+    box.appendChild(btn);
+  });
+  document.getElementById("nextBtn").classList.add("hidden");
+}
+function chooseAnswer(index, btn) {
+  if (answered) return;
+  answered = true;
+  const item = (window.sessionQuestions || questions[category])[current];
+  document.querySelectorAll(".answer").forEach((b,i) => {
+    b.disabled = true;
+    if (i === item.c) b.classList.add("correct");
+  });
+  if (index === item.c) {
+    score++;
+    dailyCorrect++;
+  } else btn.classList.add("wrong");
+  dailyUsed++;
+  totalQuestions++;
+  usedQuestionKeys.push(qKey(category, item.q));
+  saveStats();
+  updateDailyUI();
+  updateLevelUI();
+  document.getElementById("scoreText").textContent = `Score: ${score}`;
+  document.getElementById("nextBtn").classList.remove("hidden");
+}
+function nextQuestion() {
+  if (current < (window.sessionQuestions || questions[category]).length - 1) {
+    current++; renderQuestion();
+  } else showResult();
+}
+function showResult() {
+  const total = (window.sessionQuestions || questions[category]).length;
+  const percent = Math.round(score / total * 100);
+  document.getElementById("resultCategory").textContent = `${category} • ${total} questions`;
+  document.getElementById("finalScore").textContent = `${score} / ${total}`;
+  document.getElementById("resultMessage").textContent =
+    percent === 100 ? "Perfect score! 🏆" :
+    percent >= 70 ? "Great job! Keep learning! 🌟" :
+    percent >= 40 ? "Good effort! Try again and improve! 💪" :
+    "Keep practicing — you can do it! 📚";
+  show("result");
+}
+show("splash");
+</script>
+</body>
